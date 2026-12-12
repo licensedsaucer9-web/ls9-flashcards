@@ -935,6 +935,11 @@ async function renderDeck() {
 
   const paint = (filter = '') => {
     const shown = list(filter)
+    // The repaint replaces the search box; remember where the person was typing.
+    const previous = main.querySelector<HTMLInputElement>('#search')
+    const caret = previous && document.activeElement === previous
+      ? [previous.selectionStart, previous.selectionEnd] as const
+      : null
     main.innerHTML = `
       <section class="screen scroll">
         <header class="topbar"><h1>Cards</h1><span class="badge">${shown.length} of ${all.length}</span></header>
@@ -976,9 +981,9 @@ async function renderDeck() {
     })
     const search = $('#search') as HTMLInputElement
     search.addEventListener('input', () => paint(search.value))
-    if (filter) {
+    if (caret) {
       search.focus()
-      search.setSelectionRange(filter.length, filter.length)
+      search.setSelectionRange(caret[0], caret[1])
     }
   }
   paint()
