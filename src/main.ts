@@ -881,7 +881,7 @@ async function renderDecks() {
       toast('Could not create the deck')
       return
     }
-    deckSelectionChanged(false)
+    deckSelectionChanged(deckSyncs(created))
     toast(`Switched to ${created.name}`)
     go('/')
   })

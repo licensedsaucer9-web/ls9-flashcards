@@ -419,6 +419,21 @@ try {
   await ahead.evaluate(() => { location.hash = '/review' })
   await ahead.waitForFunction(() => location.hash === '#/' && document.getElementById('start')?.disabled)
 
+  // A new deck syncs like any other, so creating one must not leave the signed-in
+  // status at "On this device" with no pass scheduled.
+  // Sign in after scripting the pass so this page never reaches for Firestore.
+  const creating = await newPage(false, true)
+  await creating.waitForSelector('#google-sign-in')
+  await creating.evaluate(() => { window.syncOutcome = async () => 'synced' })
+  await creating.click('#google-sign-in')
+  await creating.waitForSelector('#start')
+  await creating.evaluate(() => { location.hash = '/decks' })
+  await creating.fill('#new-deck [name="name"]', 'Created while signed in')
+  await creating.fill('#new-deck [name="targetLang"]', 'French')
+  await creating.click('#new-deck [type="submit"]')
+  await creating.waitForFunction(() => document.querySelector('h1')?.textContent === 'Created while signed in')
+  await creating.waitForFunction(() => document.getElementById('sync-line')?.textContent === 'Synced', undefined, { timeout: 8000 })
+
   await testStreakUI(newPage)
   await testReviewFinishedUI(newPage)
   assert.deepEqual(pageErrors, [], 'no unhandled browser errors')
