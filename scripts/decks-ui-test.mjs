@@ -26,6 +26,15 @@ try {
     return route.abort()
   })
   const page = await context.newPage()
+  // waitForFunction does not await an async predicate: the returned promise is
+  // already truthy, so it never waits. evaluate does await, so poll with that.
+  async function waitForSaved(predicate, arg) {
+    const deadline = Date.now() + 5000
+    while (!(await page.evaluate(predicate, arg))) {
+      if (Date.now() > deadline) assert.fail(`saved state never matched ${JSON.stringify(arg)}: ${predicate}`)
+      await page.waitForTimeout(50)
+    }
+  }
   // A click can finish before an async handler opens its dialog. Await both the
   // response and click so the next interaction cannot handle the same dialog.
   const respondToDialog = async (selector, respond) => {
@@ -456,7 +465,7 @@ try {
     await reviewHome()
     const previous = await settings()
     await page.locator(`[data-word-type="${type}"]`).click()
-    await page.waitForFunction(async expected => {
+    await waitForSaved(async expected => {
       const db = await import('/src/db.ts')
       const selected = (await db.getSettings()).wordTypes
       const pressed = [...document.querySelectorAll('[data-word-type][aria-pressed="true"]')].map(button => button.dataset.wordType)
@@ -580,7 +589,7 @@ try {
     else await tab('Decks', '#/decks', 'Decks')
     const previous = await settings()
     if (!selector.includes('data-tier')) await page.locator(selector).click()
-    await page.waitForFunction(async ({ selector, patch }) => {
+    await waitForSaved(async ({ selector, patch }) => {
       const saved = await (await import('/src/db.ts')).getSettings()
       return Object.entries(patch).every(([key, value]) => saved[key] === value)
         && document.querySelector(selector)?.classList.contains('is-on')
@@ -740,7 +749,7 @@ try {
   await page.click('#session-custom')
   await page.selectOption('#session-number', '5')
   await page.locator('.session-dialog [type="submit"]').click()
-  await page.waitForFunction(async () => (await (await import('/src/db.ts')).getSettings()).sessionSize === 5)
+  await waitForSaved(async () => (await (await import('/src/db.ts')).getSettings()).sessionSize === 5)
   await tab('Decks', '#/decks', 'Decks')
   await page.click('[data-switch="local-german"]')
   await page.waitForSelector('#start')
@@ -814,7 +823,7 @@ try {
   async function feature(key, enabled) {
     await tab('Decks', '#/decks', 'Decks')
     await page.locator(`[data-feature="${key}"]`).setChecked(enabled)
-    await page.waitForFunction(async ({ key, enabled }) => {
+    await waitForSaved(async ({ key, enabled }) => {
       const deck = await (await import('/src/db.ts')).getActiveDeck()
       return deck[key] === enabled && document.querySelector(`[data-feature="${key}"]`)?.checked === enabled
     }, { key, enabled })
