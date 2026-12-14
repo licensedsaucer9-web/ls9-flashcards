@@ -242,8 +242,9 @@ cd ~/.local/ls9-flashcards-backup
 git fetch && git checkout --detach origin/master && npm ci --ignore-scripts
 ```
 
-`ops/firestore-backup.service` and `ops/firestore-backup.timer` are older copies
-of the user units; the installed service points at the pinned clone.
+`ops/firestore-backup.timer` is an older copy of the user timer. The service copy was
+removed from the repository because it hard-coded a machine-specific path; the installed
+service points at the pinned clone.
 Every read in one run uses a single `readTime` (a few seconds before the start, within
 Firestore's one-hour window), so the dump is a point-in-time snapshot: an account created
 while it runs cannot appear without its deck. Before reporting `ok: true` the job runs the
