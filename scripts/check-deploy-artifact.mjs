@@ -41,6 +41,8 @@ async function checkFiles(directory) {
       continue
     }
     const name = relative(root, path)
+    // Test-project previews live under auth-spike/ and must never be published with production.
+    if (expectedProject === 'flashcards-ls9-prod') assert(!/^auth-spike/.test(name), `test preview in production site: ${name}`)
     assert(!/(^|\/)(data\.json|\.env[^/]*|[^/]+\.(map|pem|key))$/i.test(name), `private file in site: ${name}`)
     assert(!/service-account|migration-map|export\.json/i.test(name), `private file in site: ${name}`)
     if (name.endsWith('.js')) {
@@ -59,6 +61,9 @@ assert(scripts.some((source) => source.includes(release.sourceCommit) && source.
   'app bundle must contain the artifact build identity')
 assert((await readFile(join(root, 'sw.js'), 'utf8')).includes('release.json'), 'worker must cache the offline build identity')
 assert(scripts.some((source) => source.includes(expectedProject)), 'bundle must name the expected Firebase project')
+if (expectedProject === 'flashcards-ls9-prod') {
+  assert(scripts.every((source) => !source.includes('flashcards-ls9-auth-test')), 'production build must not contain test-project configuration')
+}
 if (expectedProject === 'flashcards-ls9-auth-test') {
   assert(scripts.every((source) => !source.includes('flashcards-ls9-prod')), 'test preview must not contain production Firebase configuration')
 }
