@@ -2,7 +2,7 @@
 // against the real seed data rather than only through the browser.
 import assert from 'node:assert/strict'
 import { tierOf, inTier, inSelectedTier, tierCounts, tierLabel, tierPillLabel, tierPillName, reviewTiers, toggleTier, validSelectedTiers, TIER_NOTES } from '../src/tiers.ts'
-import { slugify, dbNameForUser, LEGACY_DB_NAME, DEFAULT_USER } from '../src/user.ts'
+import { slugify, dbNameForUser, LEGACY_DB_NAME, DEFAULT_USER, activeUser } from '../src/user.ts'
 import { seedCards } from '../src/seed.ts'
 import { TIER_CUMULATIVE, TIERS, isTier } from '../src/types.ts'
 
@@ -119,6 +119,27 @@ assert(dbNameForUser('joakim') === `${LEGACY_DB_NAME}:joakim`, 'a profile databa
 assert(dbNameForUser('anna') !== dbNameForUser('joakim'), 'profiles get separate databases')
 assert(dbNameForUser('joakim') !== LEGACY_DB_NAME, 'a profile never reuses the legacy database')
 assert(DEFAULT_USER.slug === 'joakim', 'existing progress is claimed by the default profile')
+
+// The default display name is neutral, and the storage slug never changes with it.
+assert(DEFAULT_USER.name !== 'Joakim' && DEFAULT_USER.name.trim() !== '', 'the default profile name is neutral')
+{
+  const store = new Map()
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)) },
+    removeItem: (k) => { store.delete(k) },
+  }
+  // A first run with no stored profiles registers the stored slug, not one derived from the name.
+  const first = activeUser()
+  assert(first.slug === 'joakim' && first.name === DEFAULT_USER.name, 'a first run registers the default slug')
+  assert(activeUser().slug === 'joakim', 'the registered default is found again')
+  // A device that already stored the old profile keeps its stored name and slug.
+  store.clear()
+  store.set(`${LEGACY_DB_NAME}.users`, JSON.stringify([{ slug: 'joakim', name: 'Joakim', createdAt: 0 }]))
+  store.set(`${LEGACY_DB_NAME}.user`, 'joakim')
+  assert(activeUser().slug === 'joakim' && activeUser().name === 'Joakim', 'an existing stored profile is unchanged')
+  delete globalThis.localStorage
+}
 
 console.log('tiers-test: ok')
 

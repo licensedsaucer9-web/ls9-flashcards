@@ -13,8 +13,11 @@ export type UserProfile = {
   createdAt: number
 }
 
-/** The account the existing single-user data is claimed by on first run. */
-export const DEFAULT_USER: UserProfile = { slug: 'joakim', name: 'Joakim', createdAt: 0 }
+/**
+ * The account the existing single-user data is claimed by on first run. The slug is the
+ * storage key of that data and must not change; only the display name is neutral.
+ */
+export const DEFAULT_USER: UserProfile = { slug: 'joakim', name: 'Default', createdAt: 0 }
 
 export function slugify(name: string): string {
   return name
@@ -60,7 +63,14 @@ export function activeUser(): UserProfile {
   const wanted = localStorage.getItem(ACTIVE_KEY)
   const found = users.find((u) => u.slug === wanted)
   if (found) return found
-  if (!users.length) return createUser(DEFAULT_USER.name, DEFAULT_USER.createdAt || Date.now())
+  if (!users.length) {
+    // Register the stored slug directly. Going through createUser would derive the slug
+    // from the display name and point the default profile at a different database.
+    const profile: UserProfile = { ...DEFAULT_USER, createdAt: DEFAULT_USER.createdAt || Date.now() }
+    writeUsers([profile])
+    setActiveUser(profile.slug)
+    return profile
+  }
   const first = users[0]
   localStorage.setItem(ACTIVE_KEY, first.slug)
   return first
