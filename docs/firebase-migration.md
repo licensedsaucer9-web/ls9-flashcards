@@ -233,7 +233,7 @@ strict validation, record-level dry-run, exact readback, interrupted/resumed
 imports, no-op repeats, newer server data, and immutable/private export checks.
 It calls no production service.
 
-`npm run test:rules` needs Java 21. It also imports synthetic records using the
+`npm run test:rules` needs Java 25. It also imports synthetic records using the
 Admin SDK into `demo-german-flashcards`, then restores them in clean Chromium
 contexts using the full #13 sync path. It checks schedule isolation, seed
 tombstones, the rehearsal account guard, and the Admin export. It uses no

@@ -189,7 +189,7 @@ cutover. Never use the old public root as evidence of the staged client's sync.
 or live service. `npm run test:account-ui` checks the account UI, including
 account deletion, with synthetic Google sessions and real IndexedDB in Chromium.
 `npm run test:rules` uses the Firestore emulator for rules, feedback, account
-deletion, cloud sync, migration and restore (Java 21 and Chromium). CI also runs
+deletion, cloud sync, migration and restore (Java 25 and Chromium). CI also runs
 `test:decks-ui`, `test:themes-ui`, `test:hard-mode-ui`, `test:speech-ui`,
 `test:speech-input-ui`, `test:speech-page`, `test:update-ui`, `test:feedback-ui`,
 `test:sw-navigation` and `test:starter-ui`.

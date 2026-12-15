@@ -35,7 +35,7 @@ account.
 ## Build configuration
 
 `npm ci` installs the local Firebase CLI; a global installation is unnecessary.
-CI uses Node 22 and Java 21 for the Firestore emulator. `.firebaserc` defaults
+CI uses Node 22 and Java 25 for the Firestore emulator. `.firebaserc` defaults
 to `demo-german-flashcards`; live operator commands must name their project.
 
 Without `VITE_SYNC_BACKEND=firebase`, the app studies locally. With that flag,
@@ -77,7 +77,7 @@ and real records out of the build environment. Dependencies remain locked:
 npm ci
 npm test
 npm run test:account-ui
-npm run test:rules # Java 21; isolated demo Firestore emulator
+npm run test:rules # Java 25; isolated demo Firestore emulator
 npm run release:build
 npm run release:verify
 ```

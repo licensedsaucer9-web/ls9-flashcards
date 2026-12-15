@@ -57,6 +57,16 @@ assert.match(runbook, /additional check/)
 assert.match(runbook, /newer server value/)
 assert.match(runbook, /unavailable server comparison/)
 assert.match(runbook, /invalidates the reviewed dry run/)
+// Docs must name the same Java version CI installs for the emulator.
+const ciJavaVersion = workflow.match(/java-version:\s*(\d+)/)?.[1]
+assert.ok(ciJavaVersion, 'workflow sets a Java version for the emulator')
+for (const docPath of ['../README.md', '../TEST.md', '../docs/firebase-setup.md', '../docs/firebase-migration.md']) {
+  const doc = readFileSync(new URL(docPath, import.meta.url), 'utf8')
+  for (const mentioned of doc.matchAll(/Java (\d+)/g)) {
+    assert.equal(mentioned[1], ciJavaVersion, `${docPath} must say Java ${ciJavaVersion} like the workflow`)
+  }
+  assert.ok(doc.includes(`Java ${ciJavaVersion}`), `${docPath} names the CI Java version`)
+}
 assert.throws(() => rulesDeployPlan('flashcards-ls9-auth-test'), /flashcards-ls9-prod/)
 assert.throws(() => configurationFingerprint({
   rulesText: rules, firebaseJsonText: firebaseJson, workflowText: held.replace('if: ${{ false }}', 'if: ${{ true }}'),
