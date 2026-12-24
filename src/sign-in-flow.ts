@@ -32,6 +32,12 @@ export function quotaCode(code: string): boolean {
   return code === 'resource-exhausted' || code.endsWith('/resource-exhausted')
 }
 
+/** The cloud did not answer. Says nothing about the account itself. */
+export function offlineCode(code: string): boolean {
+  return /(^|\/)(unavailable|deadline-exceeded|network-request-failed)$/.test(code)
+}
+
+export const OFFLINE_DECK_MESSAGE = 'No connection to the cloud, studying from the copy on this device.'
 export const QUOTA_DECK_MESSAGE = 'Daily cloud limit reached, studying offline until it resets.'
 
 export function deckOpenFailure(code: string): string {
