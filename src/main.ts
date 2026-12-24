@@ -740,6 +740,8 @@ async function renderReview() {
     if (e.target instanceof Element && e.target.closest('[data-streak], [data-speak], [data-listen]')) return
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
     if (e.key === ' ' || e.key === 'Enter') {
+      // A focused button or link does its own thing, except the card itself.
+      if (e.target instanceof Element && e.target.closest('button:not(#card), a, select, summary')) return
       e.preventDefault()
       if (!flipped && queue[0]) {
         flipped = true

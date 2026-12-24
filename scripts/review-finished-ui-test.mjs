@@ -23,7 +23,9 @@ export async function testReviewFinishedUI(newPage) {
       for (let remaining = count; remaining > 0; remaining--) {
         await page.waitForFunction(n => document.querySelector('[data-remaining]')?.textContent === String(n), remaining)
         await page.click('#card')
-        await page.click('[data-grade="good"]')
+        // Enter on a focused grade must grade, not be swallowed by the flip shortcut.
+        await page.locator('[data-grade="good"]').focus()
+        await page.keyboard.press('Enter')
       }
       await page.waitForSelector('#review-more')
     }

@@ -116,4 +116,17 @@ assert(p.y.updated_at === now + 20, 'remote-only progress is kept')
 assert(mergeProgress(theirs, mine).x.updated_at === now + 20, 'older local progress loses')
 assert(mergeProgress({}, emptyUser('joakim', now).progress).x === undefined, 'empty remote adds nothing')
 
+// Quotes inside a cell are text, and do not swallow the rows after it.
+const inches = importCsv('de,en\nBildschirm,5" screen\nHund,dog\n', [])
+assert(inches.imported.length === 2 && inches.imported[0].en === '5" screen', 'a quote inside a cell is kept')
+assert(importCsv('de,en\n"a, b","say ""hi"""\n', []).imported[0].en === 'say "hi"', 'quoted cells still work')
+
+// Without a header the word "article" is a card like any other.
+assert(importCsv('Artikel,article\nHund,dog\n', []).imported.length === 2, 'a card about articles is not a header')
+assert(importCsv('front,back,article\nHund,dog,der\n', []).imported.length === 1, 'a real header is still one')
+
+// Errors name the line in the file.
+const numbered = importCsv('de,en\n\n"two\nlines",ok\n\nHund,\n', [])
+assert(numbered.errors[0]?.startsWith('Line 6:'), `the line number counts every line (${numbered.errors[0]})`)
+
 console.log('srs-csv-test: ok')
