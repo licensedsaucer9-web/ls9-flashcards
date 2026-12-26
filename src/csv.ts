@@ -10,8 +10,13 @@ export type CsvResult = {
   errors: string[]
 }
 
-function parseCsv(text: string): string[][] {
-  const rows: string[][] = []
+type CsvRow = { cells: string[]; line: number }
+
+/** `line` is where the row starts in the file: blank lines and line breaks in quotes count too. */
+function parseCsv(text: string): CsvRow[] {
+  const rows: CsvRow[] = []
+  let line = 1
+  let rowLine = 1
   let row: string[] = []
   let field = ''
   let i = 0
@@ -26,12 +31,13 @@ function parseCsv(text: string): string[][] {
       row = []
       return
     }
-    rows.push(row)
+    rows.push({ cells: row, line: rowLine })
     row = []
   }
 
   while (i < text.length) {
     const c = text[i]
+    if (c === '\n') line++
     if (inQuotes) {
       if (c === '"') {
         if (text[i + 1] === '"') {
@@ -47,7 +53,9 @@ function parseCsv(text: string): string[][] {
       i++
       continue
     }
-    if (c === '"') {
+    // Quotes only open at the start of a cell. Inside one they are text, as in 5" screen.
+    if (c === '"' && field.trim() === '') {
+      field = ''
       inQuotes = true
       i++
       continue
@@ -60,6 +68,7 @@ function parseCsv(text: string): string[][] {
     if (c === '\n') {
       pushField()
       pushRow()
+      rowLine = line
       i++
       continue
     }
@@ -140,14 +149,13 @@ export function importCsv(text: string, existing: Card[], now = Date.now(), deck
 
   const seen = new Set(existing.filter(c => deckId === undefined || c.deckId === deckId).map((c) => cardKey(c.de, c.en)))
   let start = 0
-  const header = rows[0].map((h) => h.trim().toLowerCase())
-  const hasHeader = header.includes('de') || (header.includes('front') && header.includes('back')) || header.includes('article')
+  const header = rows[0].cells.map((h) => h.trim().toLowerCase())
+  const hasHeader = header.includes('de') || (header.includes('front') && header.includes('back')) || header.indexOf('article') > 1 // "article" in the first two columns is a word to learn
   if (hasHeader) start = 1
   const map = columnsFor(hasHeader ? header : null)
 
   for (let r = start; r < rows.length; r++) {
-    const cols = rows[r]
-    const line = r + 1
+    const { cells: cols, line } = rows[r]
     const de = (cols[map.de] ?? '').trim()
     const en = (cols[map.en] ?? '').trim()
     const articleRaw = cols[map.article] ?? ''
