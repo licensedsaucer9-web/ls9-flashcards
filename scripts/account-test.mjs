@@ -1,5 +1,5 @@
 import { planAccountProvision } from '../src/account-plan.ts'
-import { cancelPopupWhenPageReturns, deckOpenFailure, retryableDeckOpen, seedBeforeFirstSync } from '../src/sign-in-flow.ts'
+import { cancelPopupWhenPageReturns, deckOpenFailure, offlineCode, retryableDeckOpen, seedBeforeFirstSync } from '../src/sign-in-flow.ts'
 import { copyAlreadyDecided, rememberCopyDecision, sessionCopyMode } from '../src/copy-choice.ts'
 import { includeGuestVocabulary } from '../src/guest-copy.ts'
 import { bindStudyDatabase, captureStudyLock, clearStudyBinding, hasStudyBinding, studyLockCurrent } from '../src/study-lock.ts'
@@ -49,6 +49,8 @@ assert(retryableDeckOpen('firestore/unavailable'), 'a namespaced unavailable err
 assert(!retryableDeckOpen('permission-denied'), 'rules rejection is not a cold-start retry')
 assert(!retryableDeckOpen('resource-exhausted') && !retryableDeckOpen('firestore/resource-exhausted'), 'an exhausted daily quota is not retried')
 assert(deckOpenFailure('resource-exhausted') === 'Daily cloud limit reached, studying offline until it resets.', 'an exhausted quota says study continues offline')
+assert(['unavailable', 'firestore/unavailable', 'deadline-exceeded', 'auth/network-request-failed'].every(offlineCode), 'no answer from the cloud counts as offline')
+assert(!['permission-denied', 'resource-exhausted', 'missing-config'].some(offlineCode), 'a refusal is not offline')
 assert(deckOpenFailure('deadline-exceeded').includes('did not open'), 'a signed-in phone is told the deck did not open')
 assert(deckOpenFailure('auth/popup-blocked').includes('Safari'), 'a blocked popup asks for Safari')
 rememberCopyDecision(choices, 'uid-a', 'german-flashcards', 'skip')
